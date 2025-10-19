@@ -1,0 +1,44 @@
+<h1>Перевірка проксі → Scamalytics</h1>
+
+<%= form_with url: proxies_path, scope: :proxy, local: true do |f| %>
+  <div>
+    <%= f.label :proxy_string, "Проксі (host:port[:user:pass])" %><br/>
+    <%= f.text_field :proxy_string, placeholder: "eu.proxys5.net:6200:username:password", style: "width: 480px;" %>
+  </div>
+
+  <div style="margin-top:8px;">
+    <%= f.submit "Перевірити" %>
+  </div>
+<% end %>
+
+<% if flash[:alert] %>
+  <div style="color: #a00; margin-top: 8px;">
+    <strong>ПОМИЛКА:</strong> <%= flash[:alert] %>
+  </div>
+<% end %>
+
+<% if defined?(@result) && @result %>
+  <hr/>
+  <h2>Результат</h2>
+  <p><strong>Оригінал:</strong> <%= @result[:original] %></p>
+  <p><strong>Хост:</strong> <%= @result[:host] %> &nbsp; <strong>Порт:</strong> <%= @result[:port] %></p>
+
+  <% if @result[:username].present? %>
+    <p><strong>Юзер:</strong> <%= @result[:username] %> &nbsp; <strong>Пароль:</strong> <%= @result[:password] %></p>
+  <% end %>
+
+  <p><strong>IPv6 (resolved):</strong>
+    <%= @result[:ipv6].presence || "не визначено" %>
+  </p>
+
+  <h3>Scamalytics</h3>
+  <% sc = @result[:scamalytics] %>
+  <p><strong>IP:</strong> <%= sc['ip'] %></p>
+  <p><strong>Score:</strong> <%= sc['score'] %></p>
+  <p><strong>Risk:</strong> <%= sc['risk'] %></p>
+
+  <details style="margin-top:10px;">
+    <summary>Сировий JSON від Scamalytics</summary>
+    <pre style="background:#f6f6f6;padding:8px;border-radius:4px;"><%= JSON.pretty_generate(sc['raw']) rescue sc['raw'].to_s %></pre>
+  </details>
+<% end %>

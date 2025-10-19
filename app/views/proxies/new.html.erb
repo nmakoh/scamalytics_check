@@ -1,0 +1,40 @@
+<h1>Перевірка Fraud Risk по списку проксі</h1>
+
+<%= form_with url: proxy_path, method: :post, local: true do |f| %>
+  <div>
+    <%= f.label :proxies, "Список з максимально 10 проксі (розділити через ентер, тобто кожен в новому рядку)" %><br>
+    <%= f.text_area :proxies, rows: 10, cols: 120,
+          placeholder: "proxy1:port:user:pass\n..." %>
+  </div>
+  <%= f.submit "Перевірити всі" %>
+<% end %>
+
+<% if @results.present? %>
+  <hr>
+  <h2>Результати:</h2>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Проксі</th>
+        <th>IP</th>
+        <th>Fraud Score</th>
+        <th>Ризик</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @results.each do |r| %>
+        <tr>
+          <td><%= r[:proxy] %></td>
+          <td><%= r[:ip] %></td>
+          <td><%= r[:score] ? "#{r[:score]} / 100" : "—" %></td>
+          <td><%= r[:risk_ua] %> (<%= r[:risk] %>)</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<% if flash[:error] %>
+  <hr>
+  <p style="color:#b00"><%= flash[:error] %></p>
+<% end %>

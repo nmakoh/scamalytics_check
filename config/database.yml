@@ -1,0 +1,32 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: scamalytics_check_development
+
+test:
+  <<: *default
+  database: scamalytics_check_test
+
+production:
+  primary: &primary_production
+    adapter: postgresql
+    encoding: unicode
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+    database: scamalytics_check_production
+    username: scamalytics_check
+    password: <%= ENV["POSTGRES_PASSWORD"] %>
+    host: <%= ENV.fetch("DB_HOST", "scamalytics-check-db") %>
+    port: 5432
+  cache:
+    <<: *primary_production
+    database: scamalytics_check_production_cache
+  queue:
+    <<: *primary_production
+    database: scamalytics_check_production_queue
+  cable:
+    <<: *primary_production
+    database: scamalytics_check_production_cable
